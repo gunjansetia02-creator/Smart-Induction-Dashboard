@@ -1,5 +1,5 @@
 import { graphPost } from './graph-client'
-import { ceoWordEmailHtml } from '@/lib/ceo-words'
+import { koenigismEmailHtml } from '@/lib/ceo-words'
 
 const HR_EMAIL     = process.env.HR_EMAIL     ?? 'Gunjan.setia@koenig-solutions.com'
 const DASHBOARD_URL = process.env.DASHBOARD_URL ?? 'https://induction-dashboard.vercel.app'
@@ -118,7 +118,7 @@ function buildEmailHtml(name: string, email: string): string {
                 </td>
               </tr>
             </table>
-            ${ceoWordEmailHtml('koenigism')}
+            ${koenigismEmailHtml()}
 
             <!-- CTA (table-based "bulletproof" button — a plain styled <a> with
                  display:inline-block can silently lose its href/background in

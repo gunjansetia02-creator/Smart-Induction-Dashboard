@@ -36,7 +36,7 @@ export async function answerMaterialQuestion(opts: {
     : ''
 
   // Our CEO's vocabulary is always available as a second source, so terms
-  // like RISE, Koenig-ism or KBC are explained the way he explains them, and
+  // like RISE, Koenigism or KBC are explained the way he explains them, and
   // answers connect to his priorities where it genuinely fits.
   const ceoBlock = `\n\nYou may also use our CEO's words below. When the question touches one of these ideas, answer in that language and you may quote him briefly; never force a quote where it doesn't fit.\n${ceoWordsForAi()}`
 

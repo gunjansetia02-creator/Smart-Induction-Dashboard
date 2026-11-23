@@ -15,19 +15,30 @@ export interface CeoWord {
 
 export const CEO_WORDS_SOURCE = 'Quarterly Kites Meet, 23 Oct 2026'
 
-// Koenig-ism in practice — the 8 principles on the Onboarding Presentation's
-// Koenig-ism slide (slide 6, Nov 2026 deck). Keep this list and that slide
-// in step.
-export const KOENIGISM_PRINCIPLES = [
-  'Try AI first, then do it yourself.',
-  'Automate any task you repeat.',
-  'Leave every process better than you found it.',
-  'Tell the truth to customers, colleagues and yourself.',
-  'Check what AI produces before you send it.',
-  'Judge your work by results, not effort.',
-  'Reply today, not tomorrow.',
-  'Bring energy to every interaction.',
+// "The Eight Points of Koenigism – Guidelines for All Kites" — HR's official
+// notification (6 Nov 2026). Agenda point 19: every message to Kites uses
+// these exact 8 points, so keep this list word-for-word in step with that
+// mail and with slides 6–8 of the Onboarding Presentation.
+export interface KoenigismPoint {
+  point: string
+  detail: string
+  values: string
+}
+
+export const KOENIGISM_POINTS: KoenigismPoint[] = [
+  { point: 'Try AI first, then do it yourself.', detail: 'Before doing a task by hand, ask whether AI or automation can do it.', values: 'Faith in AI' },
+  { point: 'Automate any task you repeat.', detail: 'If you do something three times, build a tool, template or prompt for it.', values: 'Faith in AI, Constant Improvement' },
+  { point: 'Leave every process better than you found it.', detail: 'After each task, write down one improvement and share it.', values: 'Constant Improvement' },
+  { point: 'Tell the truth to customers, colleagues and yourself.', detail: 'Never overpromise on dates, outcomes or AI capability. Report mistakes right away.', values: 'Koenig Ethos: Being Truthful' },
+  { point: 'Check what AI produces before you send it.', detail: 'You own every output, whether you wrote it or a machine did.', values: 'Being Truthful, Result Orientedness' },
+  { point: 'Judge your work by results, not effort.', detail: 'Every day, ask “What did I deliver?” rather than “How busy was I?”', values: 'Result Orientedness' },
+  { point: 'Reply today, not tomorrow.', detail: 'Respond to customers and colleagues the same day. Act on small decisions immediately.', values: 'Urgency' },
+  { point: 'Bring energy to every interaction.', detail: 'Be positive and proactive, and lift your team’s pace. Don’t wait to be told.', values: 'Energy' },
 ]
+
+export function koenigismPointsAsText(): string {
+  return KOENIGISM_POINTS.map((p, i) => `${i + 1}. ${p.point} ${p.detail} (${p.values})`).join('\n')
+}
 
 export const CEO_WORDS: CeoWord[] = [
   {
@@ -122,8 +133,8 @@ export const CEO_WORDS: CeoWord[] = [
   },
   {
     id: 'koenigism',
-    phrase: 'Koenig-ism',
-    meaning: 'Our culture — what every Kite believes in: faith in AI, constant improvement, energy and being truthful. Lived through 8 principles.',
+    phrase: 'Koenigism',
+    meaning: 'Our culture — what every Kite believes in: faith in AI, constant improvement, energy and being truthful. Lived through The Eight Points of Koenigism.',
     quote: 'If I believe in AI, I will survive and thrive. If I constantly improve, if I have energy, if I’m honest — I will survive and thrive.',
   },
   {
@@ -212,7 +223,7 @@ export const DAY_BANNER_WORDS: Record<string, string> = {
   'General / Anytime': 'act',
 }
 
-// Deterministic answer for "what is RISE / KBC / Koenig-ism…" questions, used
+// Deterministic answer for "what is RISE / KBC / Koenigism…" questions, used
 // before (or without) the AI. Only fires on a definition-style question that
 // names one of these terms, so ordinary doubts still go to the AI / HR.
 const LOOKUP_KEYS: Record<string, RegExp> = {
@@ -234,7 +245,7 @@ export function lookupCeoWordAnswer(question: string): string | null {
   for (const [id, re] of Object.entries(LOOKUP_KEYS)) {
     if (re.test(question)) {
       const w = ceoWord(id)
-      const principles = id === 'koenigism' ? `\n\n${KOENIGISM_PRINCIPLES.map((p, i) => `${i + 1}. ${p}`).join('\n')}` : ''
+      const principles = id === 'koenigism' ? `\n\nThe Eight Points of Koenigism:\n${koenigismPointsAsText()}` : ''
       return `${w.phrase}: ${w.meaning}${principles}\n\nIn our CEO's words: “${w.quote}”`
     }
   }
@@ -254,11 +265,26 @@ export function ceoWordEmailHtml(id: string): string {
 }
 
 // Glossary block given to the AI doubt-answerer, so "what is RISE / KBC /
-// Koenig-ism" is answered the way our CEO explains it.
+// Koenigism" is answered the way our CEO explains it.
 export function ceoWordsForAi(): string {
   return [
     `OUR CEO'S WORDS AND PRIORITIES (${CEO_WORDS_SOURCE}) — use these terms and explanations when relevant:`,
     ...CEO_WORDS.map(w => `- ${w.phrase}: ${w.meaning} Our CEO: "${w.quote}"`),
-    `KOENIG-ISM — THE 8 PRINCIPLES:\n${KOENIGISM_PRINCIPLES.map((p, i) => `${i + 1}. ${p}`).join('\n')}`,
+    `THE EIGHT POINTS OF KOENIGISM (HR's official guidelines for all Kites — quote them exactly):\n${koenigismPointsAsText()}`,
   ].join('\n')
+}
+
+// Email-safe "The Eight Points of Koenigism" block — the official wording, so
+// every message to Kites carries the same 8 points (agenda point 19).
+export function koenigismEmailHtml(): string {
+  const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
+  const rows = KOENIGISM_POINTS.map((p, i) =>
+    `<li style="margin:0 0 6px;"><strong style="color:#1B2D50;">${esc(p.point)}</strong> ${esc(p.detail)} <span style="color:#6B7A99;">(${esc(p.values)})</span></li>`
+  ).join('')
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;">
+  <tr><td style="border-left:4px solid #4A9BE8;background:#F2F7FD;padding:14px 18px;border-radius:4px;">
+    <p style="margin:0 0 8px;font-size:10.5px;letter-spacing:0.6px;text-transform:uppercase;color:#1D4ED8;font-weight:700;">The Eight Points of Koenigism &middot; how every Kite works</p>
+    <ol style="margin:0;padding-left:20px;font-size:13px;color:#374151;line-height:1.55;">${rows}</ol>
+  </td></tr>
+</table>`
 }

@@ -3,7 +3,7 @@
 // and its saved recap. Internal numbers (NR, attrition, ratings) are left out
 // on purpose — this is culture and direction, not a results review.
 
-import { KOENIGISM_PRINCIPLES } from './ceo-words'
+import { KOENIGISM_POINTS } from './ceo-words'
 
 export interface CeoMessageSection {
   heading: string
@@ -67,9 +67,9 @@ export const CEO_MESSAGES: CeoMessage[] = [
         ],
       },
       {
-        heading: 'Koenig-ism: our culture',
-        intro: 'What every Kite believes in: faith in AI, constant improvement, energy, and Koenig Ethos — being truthful. In practice, that means 8 principles:',
-        points: KOENIGISM_PRINCIPLES.map((p, i) => `${i + 1}. ${p}`),
+        heading: 'Koenigism: our culture',
+        intro: 'What every Kite believes in: faith in AI, constant improvement, energy, and Koenig Ethos — being truthful. In practice, The Eight Points of Koenigism:',
+        points: KOENIGISM_POINTS.map((p, i) => `${i + 1}. ${p.point} ${p.detail} (${p.values})`),
       },
       {
         heading: 'Our priorities',
