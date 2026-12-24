@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { KITE_MESSAGES_PAUSED, KITE_MESSAGES_PAUSED_NOTE } from '@/lib/kite-messages'
 import {
   REMINDER_SCHEDULE, getReminderSettings, logReminder, planReminders, sendCompletionReminder, setReminderAutoEnabled,
 } from '@/lib/automation/completion-reminder'
@@ -10,7 +11,7 @@ const HR_EMAIL = process.env.HR_EMAIL ?? 'Gunjan.setia@koenig-solutions.com'
 export async function GET() {
   try {
     const [plan, settings] = await Promise.all([planReminders(), getReminderSettings()])
-    return NextResponse.json({ ...settings, schedule: REMINDER_SCHEDULE, plan })
+    return NextResponse.json({ ...settings, paused: KITE_MESSAGES_PAUSED, schedule: REMINDER_SCHEDULE, plan })
   } catch (err) {
     return NextResponse.json({ error: (err as Error).message }, { status: 502 })
   }
@@ -37,6 +38,7 @@ export async function POST(req: NextRequest) {
       await sendCompletionReminder(c, reminderNo, HR_EMAIL)
       return NextResponse.json({ previewSentTo: HR_EMAIL, reminderNo })
     }
+    if (KITE_MESSAGES_PAUSED) return NextResponse.json({ error: KITE_MESSAGES_PAUSED_NOTE }, { status: 409 })
     await sendCompletionReminder(c, reminderNo)
     await logReminder(c, reminderNo, 'hr')
     return NextResponse.json({ sentTo: c.email, reminderNo })

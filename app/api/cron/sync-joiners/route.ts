@@ -3,6 +3,7 @@ import { fetchAllEmployees, filterRecentJoiners } from '@/lib/automation/pms-cli
 import { sendWelcomeEmail }      from '@/lib/automation/welcome-email'
 import { addAllToMondayMeeting } from '@/lib/automation/meeting-invite'
 import { isIndiaBasedLocation }  from '@/lib/automation/india-location'
+import { KITE_MESSAGES_PAUSED, KITE_MESSAGES_PAUSED_NOTE } from '@/lib/kite-messages'
 import { supabase } from '@/lib/supabase'
 
 export async function GET(req: NextRequest) {
@@ -13,6 +14,8 @@ export async function GET(req: NextRequest) {
   const ok = (cronSecret && auth === `Bearer ${cronSecret}`) ||
              (webhookSecret && auth === `Bearer ${webhookSecret}`)
   if (!ok) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  if (KITE_MESSAGES_PAUSED) return NextResponse.json({ message: KITE_MESSAGES_PAUSED_NOTE, processed: 0 })
 
   let allEmployees
   try {

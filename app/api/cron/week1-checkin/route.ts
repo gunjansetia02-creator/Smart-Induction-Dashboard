@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { fetchAllEmployees, filterRecentJoiners, parseDOJ, businessDaysBetween } from '@/lib/automation/pms-client'
 import { isIndiaBasedLocation } from '@/lib/automation/india-location'
 import { sendWeek1CheckinEmail } from '@/lib/automation/week1-checkin-email'
+import { KITE_MESSAGES_PAUSED, KITE_MESSAGES_PAUSED_NOTE } from '@/lib/kite-messages'
 import { supabase } from '@/lib/supabase'
 
 const BUSINESS_DAYS_THRESHOLD = 5 // ~1 working week
@@ -14,6 +15,8 @@ export async function GET(req: NextRequest) {
   const ok = (cronSecret && auth === `Bearer ${cronSecret}`) ||
              (webhookSecret && auth === `Bearer ${webhookSecret}`)
   if (!ok) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  if (KITE_MESSAGES_PAUSED) return NextResponse.json({ message: KITE_MESSAGES_PAUSED_NOTE, processed: 0 })
 
   let allEmployees
   try {

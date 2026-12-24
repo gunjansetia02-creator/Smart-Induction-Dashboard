@@ -1,4 +1,5 @@
 import { graphPost } from './graph-client'
+import { KITE_MESSAGES_PAUSED } from '@/lib/kite-messages'
 
 const HR_EMAIL = process.env.HR_EMAIL ?? 'Gunjan.setia@koenig-solutions.com'
 const DASHBOARD_URL = process.env.DASHBOARD_URL ?? 'https://induction-dashboard.vercel.app'
@@ -49,12 +50,15 @@ export async function getDaySlotsWithAvailability(dateStr: string): Promise<{ sl
   return slots.map((slot, i) => ({ slot, free: view[i] === '0' || view[i] === undefined }))
 }
 
+// While joiner messages are paused the event goes on HR's calendar only (an
+// attendee would be emailed an invite); the joiner joins from the link shown on
+// their dashboard instead.
 export async function createDoubtSessionEvent(opts: {
   employeeEmail: string
   employeeName: string
   slotStart: string
   slotEnd: string
-}): Promise<string> {
+}): Promise<{ id: string; joinUrl: string | null }> {
   const payload = {
     subject: `1:1 Doubt Session with ${opts.employeeName}`,
     body: {
@@ -66,13 +70,13 @@ export async function createDoubtSessionEvent(opts: {
     location: { displayName: 'Microsoft Teams' },
     isOnlineMeeting: true,
     onlineMeetingProvider: 'teamsForBusiness',
-    attendees: [{ emailAddress: { address: opts.employeeEmail, name: opts.employeeName }, type: 'required' }],
+    attendees: KITE_MESSAGES_PAUSED ? [] : [{ emailAddress: { address: opts.employeeEmail, name: opts.employeeName }, type: 'required' }],
   }
 
   const res = await graphPost(`/users/${HR_EMAIL}/events`, payload)
   if (!res.ok) throw new Error(`Failed to create doubt session event: ${await res.text()}`)
   const data = await res.json()
-  return data.id as string
+  return { id: data.id as string, joinUrl: (data.onlineMeeting?.joinUrl as string | undefined) ?? null }
 }
 
 export async function sendBookingRequestEmail(opts: {

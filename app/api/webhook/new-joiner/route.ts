@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { KITE_MESSAGES_PAUSED, KITE_MESSAGES_PAUSED_NOTE } from '@/lib/kite-messages'
 import { sendWelcomeEmail }      from '@/lib/automation/welcome-email'
 import { addAllToMondayMeeting } from '@/lib/automation/meeting-invite'
 
@@ -24,6 +25,8 @@ export async function POST(req: NextRequest) {
   if (joiners.some(j => !j.name || !j.email)) {
     return NextResponse.json({ error: 'Each joiner must have name and email' }, { status: 422 })
   }
+
+  if (KITE_MESSAGES_PAUSED) return NextResponse.json({ processed: 0, paused: true, message: KITE_MESSAGES_PAUSED_NOTE })
 
   // Personalised welcome email per joiner, ONE shared meeting for all
   const emailResults  = await Promise.allSettled(joiners.map(j => sendWelcomeEmail(j)))

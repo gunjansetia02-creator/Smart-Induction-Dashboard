@@ -7,6 +7,7 @@ import { PmsSyncStatus } from './PmsSyncStatus'
 import { DateRangeFilter, type DateRange } from './DateRangeFilter'
 import { WelcomeKitButton } from './WelcomeKitButton'
 import { JoinerDetailModal } from './JoinerDetailModal'
+import { KITE_MESSAGES_PAUSED } from '@/lib/kite-messages'
 import { RemindersPanel } from './RemindersPanel'
 import type { Joiner, JoinerStatus } from '@/lib/types'
 import type { JoinerStatusEntry } from '@/app/api/joiners/status/route'
@@ -127,7 +128,7 @@ export function ProfilesClient({
           </div>
         </div>
         <div className="flex gap-2">
-          <WelcomeKitButton joiners={filtered} live={live} hrEmail={hrEmail} />
+          {!KITE_MESSAGES_PAUSED && <WelcomeKitButton joiners={filtered} live={live} hrEmail={hrEmail} />}
           <button className="px-[10px] py-[5px] text-[11.5px] font-semibold bg-white text-navy border border-bdr rounded cursor-pointer hover:opacity-85">
             Export CSV
           </button>

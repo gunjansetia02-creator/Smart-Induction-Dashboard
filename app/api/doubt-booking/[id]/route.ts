@@ -22,7 +22,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   if (body.action === 'accept') {
     try {
-      const eventId = await createDoubtSessionEvent({
+      const event = await createDoubtSessionEvent({
         employeeEmail: booking.employee_email,
         employeeName: booking.employee_name ?? booking.employee_email,
         slotStart: booking.slot_start,
@@ -30,7 +30,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       })
       const { data, error } = await supabase
         .from('doubt_bookings')
-        .update({ status: 'confirmed', graph_event_id: eventId })
+        .update({ status: 'confirmed', graph_event_id: event.id, join_url: event.joinUrl })
         .eq('id', id)
         .select()
         .single()

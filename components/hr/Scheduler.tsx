@@ -1,3 +1,4 @@
+import { KITE_MESSAGES_PAUSED } from '@/lib/kite-messages'
 import { Card } from '@/components/ui/Card'
 import { collaterals } from '@/lib/mock-data'
 import { getRecentJoinersWithStatus } from '@/lib/data/get-joiners'
@@ -40,7 +41,7 @@ export async function Scheduler() {
             Induction Doubt-Clearing Call · {thisMonday.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })} · 12:00 – 13:00 PM IST
           </div>
           <div className="text-[12px] text-white/80">
-            Optional — join if you have unresolved questions · Teams invite auto-created · Gunjan Setia (host)
+            Optional — join if you have unresolved questions · {KITE_MESSAGES_PAUSED ? 'Automatic invites paused' : 'Teams invite auto-created'} · Gunjan Setia (host)
           </div>
         </div>
         <button className="px-[10px] py-[5px] text-[11.5px] font-semibold bg-white/15 text-white border border-white/20 rounded cursor-pointer hover:bg-white/20">

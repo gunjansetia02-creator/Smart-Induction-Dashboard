@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { ReminderCandidate } from '@/lib/automation/completion-reminder'
 
-interface PlanResponse { autoEnabled: boolean; schedule: number[]; plan: ReminderCandidate[]; error?: string }
+interface PlanResponse { paused: boolean; autoEnabled: boolean; schedule: number[]; plan: ReminderCandidate[]; error?: string }
 
 // Completion reminders: auto on/off switch, who still has materials pending,
 // and per-joiner "preview to me" / "send now".
@@ -50,10 +50,13 @@ export function RemindersPanel() {
           <div className="text-[13px] font-bold text-navy">🔔 Completion reminders</div>
           <div className="text-[11.5px] text-muted mt-0.5">
             {!data ? 'Loading…' : data.error ? `Couldn't load: ${data.error}` :
-              `${pending.length} recent joiner${pending.length === 1 ? '' : 's'} with pending materials · ${dueToday} due today · sent on working day ${data.schedule.join(', ')} after joining, at 9:30 AM`}
+              `${pending.length} recent joiner${pending.length === 1 ? '' : 's'} with pending materials · ${data.paused ? "messages paused here, they go from Mokshi's joiner portal" : `${dueToday} due today · sent on working day ${data.schedule.join(', ')} after joining, at 9:30 AM`}`}
           </div>
         </div>
-        {data && !data.error && (
+        {data?.paused && (
+          <span className="px-[10px] py-[5px] text-[11.5px] font-semibold rounded border bg-kamber-dim text-amber-800 border-amber-200">Paused</span>
+        )}
+        {data && !data.error && !data.paused && (
           <button onClick={toggleAuto} disabled={busy === 'toggle'}
             className={`px-[10px] py-[5px] text-[11.5px] font-semibold rounded cursor-pointer border ${data.autoEnabled ? 'bg-kgreen-dim text-emerald-700 border-emerald-200' : 'bg-ground text-muted border-bdr'}`}>
             Auto: {data.autoEnabled ? 'ON' : 'OFF'}
@@ -84,7 +87,8 @@ export function RemindersPanel() {
                   <td className="px-2 py-2 whitespace-nowrap">{c.materialsComplete}/{c.materialsTotal}</td>
                   <td className="px-2 py-2">{c.remindersSent} of {data.schedule.length}</td>
                   <td className="px-2 py-2 whitespace-nowrap">
-                    {c.nextReminderNo ? <span className="text-amber-800 font-semibold">#{c.nextReminderNo} due today</span>
+                    {data.paused ? <span className="text-faint">Paused</span>
+                      : c.nextReminderNo ? <span className="text-amber-800 font-semibold">#{c.nextReminderNo} due today</span>
                       : c.remindersSent >= data.schedule.length ? <span className="text-faint">All sent</span>
                       : <span className="text-faint">Day {data.schedule[c.remindersSent]}</span>}
                   </td>
@@ -93,10 +97,10 @@ export function RemindersPanel() {
                       className="px-2 py-[3px] text-[11px] font-semibold bg-white text-navy border border-bdr rounded cursor-pointer hover:opacity-85 mr-1.5">
                       {busy === c.email + ':p' ? 'Sending…' : 'Preview to me'}
                     </button>
-                    <button onClick={() => send(c, false)} disabled={busy !== null}
+                    {!data.paused && <button onClick={() => send(c, false)} disabled={busy !== null}
                       className="px-2 py-[3px] text-[11px] font-semibold bg-sky text-white rounded cursor-pointer hover:opacity-85">
                       {busy === c.email ? 'Sending…' : 'Send now'}
-                    </button>
+                    </button>}
                   </td>
                 </tr>
               ))}

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { KITE_MESSAGES_PAUSED, KITE_MESSAGES_PAUSED_NOTE } from '@/lib/kite-messages'
 import { getReminderSettings, logReminder, planReminders, sendCompletionReminder } from '@/lib/automation/completion-reminder'
 
 // Weekday cron. Sends whatever reminder is due today to joiners who haven't
@@ -21,10 +22,10 @@ export async function GET(req: NextRequest) {
   const due = plan.filter(c => c.nextReminderNo !== null)
 
   const { autoEnabled } = await getReminderSettings()
-  if (!autoEnabled || req.nextUrl.searchParams.get('dryRun') === '1') {
+  if (KITE_MESSAGES_PAUSED || !autoEnabled || req.nextUrl.searchParams.get('dryRun') === '1') {
     return NextResponse.json({
       sent: 0,
-      reason: autoEnabled ? 'dry run' : 'auto-reminders are switched off',
+      reason: KITE_MESSAGES_PAUSED ? KITE_MESSAGES_PAUSED_NOTE : autoEnabled ? 'dry run' : 'auto-reminders are switched off',
       wouldSend: due.map(c => ({ name: c.name, email: c.email, reminderNo: c.nextReminderNo, progress: `${c.materialsComplete}/${c.materialsTotal}` })),
     })
   }

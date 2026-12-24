@@ -1,6 +1,8 @@
 // Microsoft Graph API client — authenticated via client credentials (app-only)
 // Requires Azure AD app registration with Mail.Send + Calendars.ReadWrite permissions
 
+import { assertNoKiteRecipients } from '@/lib/kite-messages'
+
 const GRAPH_BASE = 'https://graph.microsoft.com/v1.0'
 
 async function getAccessToken(): Promise<string> {
@@ -32,6 +34,7 @@ async function getAccessToken(): Promise<string> {
 }
 
 export async function graphPost(path: string, body: unknown): Promise<Response> {
+  assertNoKiteRecipients(body)
   const token = await getAccessToken()
   return fetch(`${GRAPH_BASE}${path}`, {
     method:  'POST',
@@ -44,6 +47,7 @@ export async function graphPost(path: string, body: unknown): Promise<Response> 
 }
 
 export async function graphPatch(path: string, body: unknown): Promise<Response> {
+  assertNoKiteRecipients(body)
   const token = await getAccessToken()
   return fetch(`${GRAPH_BASE}${path}`, {
     method:  'PATCH',

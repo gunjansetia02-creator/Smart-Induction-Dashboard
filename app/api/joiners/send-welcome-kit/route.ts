@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { sendWelcomeEmail, type NewJoiner } from '@/lib/automation/welcome-email'
 import { addAllToMondayMeeting } from '@/lib/automation/meeting-invite'
+import { KITE_MESSAGES_PAUSED, KITE_MESSAGES_PAUSED_NOTE } from '@/lib/kite-messages'
 import { supabase } from '@/lib/supabase'
 
 interface RequestBody {
@@ -36,6 +37,8 @@ export async function POST(req: NextRequest) {
     }))
     return NextResponse.json({ processed: joiners.length, dryRun: true, results })
   }
+
+  if (KITE_MESSAGES_PAUSED) return NextResponse.json({ error: KITE_MESSAGES_PAUSED_NOTE }, { status: 409 })
 
   const emailResults = body.skipEmail
     ? joiners.map(() => ({ status: 'fulfilled' as const, value: undefined }))

@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { Pill } from '@/components/ui/Pill'
 
 interface BookingWindow { doj: string; windowStart: string; windowEnd: string; isOpen: boolean }
-interface Booking { id: string; slot_start: string; slot_end: string; status: 'pending' | 'confirmed' | 'declined' | 'cancelled' }
+interface Booking { id: string; slot_start: string; slot_end: string; join_url?: string | null; status: 'pending' | 'confirmed' | 'declined' | 'cancelled' }
 interface Slot { start: string; end: string }
 
 function fmtDay(d: Date) {
@@ -86,8 +86,11 @@ export function BookSession({ employeeEmail, employeeName }: { employeeEmail: st
               {new Date(booking.slot_start).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })} · {fmtTime(booking.slot_start)}–{fmtTime(booking.slot_end)} IST
             </div>
             <div className="text-[11.5px] text-muted mt-0.5">
-              {booking.status === 'pending' ? 'Waiting for Gunjan to accept' : booking.status === 'confirmed' ? 'Confirmed — check your inbox for the Teams invite' : 'This request was declined'}
+              {booking.status === 'pending' ? 'Waiting for Gunjan to accept' : booking.status === 'confirmed' ? (booking.join_url ? 'Confirmed. Join from the link here at the booked time.' : 'Confirmed — check your inbox for the Teams invite') : 'This request was declined'}
             </div>
+            {booking.status === 'confirmed' && booking.join_url && (
+              <a href={booking.join_url} target="_blank" rel="noreferrer" className="inline-block mt-2 px-[10px] py-[5px] text-[11.5px] font-semibold bg-sky text-white rounded hover:opacity-85">Join on Teams</a>
+            )}
           </div>
           <Pill variant={booking.status === 'confirmed' ? 'green' : booking.status === 'declined' ? 'red' : 'amber'}>
             {booking.status === 'confirmed' ? 'Confirmed' : booking.status === 'declined' ? 'Declined' : 'Pending'}
